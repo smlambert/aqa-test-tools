@@ -24,7 +24,7 @@ itsdangerous==2.2.0
 Jinja2==3.1.6
 jsonpickle==1.4.2
 MarkupSafe==2.1.5
-mistune==3.3.3
+mistune==3.3.4
 msal==1.29.0
 msrest==0.7.1
 multidict==6.0.5
@@ -39,7 +39,7 @@ slack_bolt==1.19.0
 slack_sdk==3.29.0
 slackstyler==0.0.2
 typing_extensions==4.12.2
-ujson==5.12.1
+ujson==6.0.0
 urllib3==2.8.0
 uvicorn==0.30.1
 Werkzeug==3.1.9
