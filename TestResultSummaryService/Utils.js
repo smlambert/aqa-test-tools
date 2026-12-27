@@ -12,15 +12,31 @@ const logger = new winston.Logger({
     ],
 });
 
+// Parse a url; return null if it is not a valid url
+const parseUrl = (url) => {
+    try {
+        return new URL(url);
+    } catch (e) {
+        return null;
+    }
+};
+
 const addCredential = (credentails, url) => {
     if (credentails) {
-        for (const k in credentails) {
-            if (url.startsWith(k)) {
-                const user = encodeURIComponent(credentails[k].user);
-                const password = encodeURIComponent(credentails[k].password);
-                const tokens = url.split('://');
-                if (tokens.length == 2 && user && password) {
-                    return `${tokens[0]}://${user}:${password}@${tokens[1]}`;
+        const parsedUrl = parseUrl(url);
+        // Only inject credentials when the origin (scheme + host + port) exactly
+        // matches a configured server and the url carries no userinfo of its own.
+        if (parsedUrl && !parsedUrl.username && !parsedUrl.password) {
+            for (const k in credentails) {
+                const parsedKey = parseUrl(k);
+                if (parsedKey && parsedUrl.origin === parsedKey.origin) {
+                    const { user, password } = credentails[k];
+                    const tokens = url.split('://');
+                    if (tokens.length == 2 && user && password) {
+                        return `${tokens[0]}://${encodeURIComponent(
+                            user
+                        )}:${encodeURIComponent(password)}@${tokens[1]}`;
+                    }
                 }
             }
         }

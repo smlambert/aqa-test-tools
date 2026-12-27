@@ -9,7 +9,7 @@ import {
     message,
     Spin,
 } from 'antd';
-import { fetchData } from '../utils/Utils';
+import { fetchData, fetchWithAdminToken } from '../utils/Utils';
 import './settings.css';
 
 class EditableCell extends Component {
@@ -109,10 +109,12 @@ export default class Settings extends Component {
 
     deleteBuilds = async (record) => {
         // delete URL from monitor list
-        await fetchData(`/api/deleteBuildListById?_id=${record._id}`);
+        await fetchWithAdminToken(
+            `/api/deleteBuildListById?_id=${record._id}`
+        );
 
         // delete build data from database
-        const fetchDeleteBuildData = await fetch(
+        const fetchDeleteBuildData = await fetchWithAdminToken(
             `/api/deleteBuildData?buildUrl=${record.buildUrl}`,
             {
                 method: 'get',
@@ -190,7 +192,7 @@ export default class Settings extends Component {
                 body: JSON.stringify({ data }),
             };
 
-            const upsertBuildList = await fetch(
+            const upsertBuildList = await fetchWithAdminToken(
                 `/api/upsertBuildList`,
                 postData
             );

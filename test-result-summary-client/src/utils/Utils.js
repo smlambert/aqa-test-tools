@@ -106,3 +106,30 @@ export const fetchData = async (url) => {
         console.error(e);
     }
 };
+
+// Routes that modify data require the adminToken configured on the TRSS server.
+// The token is asked once and kept in the browser's localStorage.
+const ADMIN_TOKEN_KEY = 'trssAdminToken';
+export const fetchWithAdminToken = async (url, options = {}) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+        let token = localStorage.getItem(ADMIN_TOKEN_KEY);
+        if (!token) {
+            token = window.prompt('Enter the TRSS admin token');
+            if (!token) break;
+            localStorage.setItem(ADMIN_TOKEN_KEY, token);
+        }
+        const response = await fetch(url, {
+            ...options,
+            headers: { ...options.headers, Authorization: `Bearer ${token}` },
+        });
+        if (response.status !== 401) {
+            return response;
+        }
+        // token was rejected, ask again
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+    return new Response(JSON.stringify({ message: 'Unauthorized' }), {
+        status: 401,
+    });
+};
+

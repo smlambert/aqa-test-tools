@@ -1,12 +1,20 @@
 const { UserDB, ObjectID } = require('../../Database');
+const ArgParser = require('../../ArgParser');
 const jwt = require('jsonwebtoken');
 
 module.exports = async (req, res) => {
+    const secretCode = (ArgParser.getConfig() || {}).jwtSecret;
+    if (!secretCode) {
+        return res
+            .status(503)
+            .send({ message: 'jwtSecret is not configured on the server' });
+    }
     const token = req.headers['x-access-token'];
-    if (!token)
-        res.status(401).send({ auth: false, message: 'No token provided.' });
-    //TODO: use real secret code
-    const secretCode = 'supersecret';
+    if (!token) {
+        return res
+            .status(401)
+            .send({ auth: false, message: 'No token provided.' });
+    }
     let decoded = null;
     try {
         decoded = await jwt.verify(token, secretCode);
@@ -29,7 +37,8 @@ module.exports = async (req, res) => {
             // TODO: update DB with test info
             console.log('req.body', req.body);
             // TODO: send user meaningful response
-            res.status(200).send(response);
+            const { hashedPassword, ...user } = response;
+            res.status(200).send(user);
         } else {
             res.status(500).send('There was a problem finding the user.');
         }

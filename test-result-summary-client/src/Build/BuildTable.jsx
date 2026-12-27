@@ -4,7 +4,7 @@ import { Form } from '@ant-design/compatible';
 import { Table, Input } from 'antd';
 import { params } from '../utils/query';
 import { Link } from 'react-router-dom';
-import { fetchData } from '../utils/Utils';
+import { fetchWithAdminToken } from '../utils/Utils';
 
 const EditableContext = React.createContext();
 
@@ -106,7 +106,7 @@ const BuildTable = ({ title, buildData }) => {
         });
 
         // update comments in database
-        await fetchData(
+        await fetchWithAdminToken(
             `/api/updateComments${params({
                 _id: row.buildData._id,
                 comments: row.comments,

@@ -123,6 +123,22 @@ Config file example:
 
 If any server name matches with url in `DashboardBuildInfo.json` or domain in build monitoring list, credentials will be used when querying these servers.
 
+### Admin token
+
+APIs that modify or delete data (`deleteBuildData`, `deleteBuildListById`, `deleteBuildsAndChildrenByFields`, `deleteCollection`, `deleteUnusedOutput`, `populateDB`, `postTapFiles`, `rescanBuild`, `updateComments`, `updateKeepForever`, `updateStats`, `upsertBuildList`, `auth/register`) require an `adminToken` set in the config file:
+
+```
+{
+	"adminToken": "<a long random string>"
+}
+```
+
+The caller must send it as `Authorization: Bearer <adminToken>` (or the `x-access-token` header). If `adminToken` is not configured, these APIs return 403. The TRSS web UI asks for the token the first time it modifies data and keeps it in the browser's localStorage.
+
+`postIssueFeedback` stays open because it is used by all users of the web UI to rate suggested issues.
+
+The `auth/register` and `auth/verify` APIs sign and verify tokens with a `jwtSecret` set in the config file. If `jwtSecret` is not configured, they return 503.
+
 ##Build Status
 
 A build can have the following status in database:

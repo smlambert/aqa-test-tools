@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 const {
     FeedbackDB,
     OutputDB,
@@ -47,7 +48,16 @@ async function writeTestOutputToFile(
     try {
         const domain = new URL(buildUrl).hostname;
         const fileName = `${testName}_${buildName}_${buildNum}_${domain}.txt`;
-        const outputPath = `${__dirname}/../../MachineLearningPrototype/data/JenkinsDataWithFeedback/${fileName}`;
+        const outputDir = path.resolve(
+            __dirname,
+            '../../MachineLearningPrototype/data/JenkinsDataWithFeedback'
+        );
+        const outputPath = path.resolve(outputDir, fileName);
+        // testName and buildName come from the request, so make sure the
+        // file is written directly in outputDir
+        if (path.dirname(outputPath) !== outputDir) {
+            throw new Error(`Invalid file name: ${fileName}`);
+        }
 
         const fileExists = fs.existsSync(outputPath);
 

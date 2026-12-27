@@ -1,15 +1,21 @@
 const app = require('express').Router();
+const requireAdmin = require('./requireAdmin');
 
 app.get('/compareTestDuration', require('./compareTestDuration'));
 app.get('/compareTestsOutput', require('./compareTestsOutput'));
-app.get('/deleteBuildData', require('./deleteBuildData'));
-app.get('/deleteBuildListById', require('./deleteBuildListById'));
+app.get('/deleteBuildData', requireAdmin, require('./deleteBuildData'));
+app.get(
+    '/deleteBuildListById',
+    requireAdmin,
+    require('./deleteBuildListById')
+);
 app.get(
     '/deleteBuildsAndChildrenByFields',
+    requireAdmin,
     require('./deleteBuildsAndChildrenByFields').default
 );
-app.get('/deleteCollection', require('./deleteCollection'));
-app.get('/deleteUnusedOutput', require('./deleteUnusedOutput'));
+app.get('/deleteCollection', requireAdmin, require('./deleteCollection'));
+app.get('/deleteUnusedOutput', requireAdmin, require('./deleteUnusedOutput'));
 app.get('/getAllChildBuilds', require('./getAllChildBuilds'));
 app.get('/getRemoteJckBuildInfo', require('./getRemoteJckBuildInfo'));
 app.get('/getAllTestsWithHistory', require('./getAllTestsWithHistory'));
@@ -50,24 +56,24 @@ app.get('/getTestPerPlatform', require('./getTestPerPlatform'));
 app.get('/getTopLevelBuildNames', require('./getTopLevelBuildNames'));
 app.get('/getTotals', require('./getTotals'));
 app.get('/parseJenkinsUrl', require('./parseJenkinsUrl'));
-app.get('/populateDB', require('./populateDB'));
+app.get('/populateDB', requireAdmin, require('./populateDB'));
 app.get('/getFeedbackUrl', require('./getFeedbackUrl'));
-app.get('/rescanBuild', require('./rescanBuild'));
+app.get('/rescanBuild', requireAdmin, require('./rescanBuild'));
 app.get('/testParserViaFile', require('./test/testParserViaFile'));
 app.get('/testParserViaLogStream', require('./test/testParserViaLogStream'));
 
-app.get('/updateComments', require('./updateComments'));
-app.get('/updateKeepForever', require('./updateKeepForever'));
+app.get('/updateComments', requireAdmin, require('./updateComments'));
+app.get('/updateKeepForever', requireAdmin, require('./updateKeepForever'));
 
 // jwt
-app.post('/auth/register', require('./jwt/register'));
+app.post('/auth/register', requireAdmin, require('./jwt/register'));
 app.post('/auth/verify', require('./jwt/verify'));
 
 app.post('/getParentSpecificData', require('./getParentSpecificData'));
 app.post('/getSpecificData', require('./getSpecificData'));
-app.post('/upsertBuildList', require('./upsertBuildList'));
-app.post('/postTapFiles', require('./postTapFiles'));
+app.post('/upsertBuildList', requireAdmin, require('./upsertBuildList'));
+app.post('/postTapFiles', requireAdmin, require('./postTapFiles'));
 app.post('/postIssueFeedback', require('./postIssueFeedback'));
-app.put('/updateStats', require('./updateStats'));
+app.put('/updateStats', requireAdmin, require('./updateStats'));
 
 module.exports = app;

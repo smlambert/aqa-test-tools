@@ -26,6 +26,6 @@ module.exports = async (req, res) => {
         const status = await tapParser.parse(zip.getEntries());
         res.send(status);
     } catch (err) {
-        res.send({ result: e.toString() });
+        res.send({ result: err.toString() });
     }
 };

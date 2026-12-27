@@ -7,6 +7,7 @@ import {
 } from '@ant-design/icons';
 import MetricsTable from './MetricsTable';
 import { getParams } from '../utils/query';
+import { fetchWithAdminToken } from '../utils/Utils';
 
 function MetricsDetails() {
     const { testId, baselineId, benchmarkName } = getParams(location.search);
@@ -41,7 +42,7 @@ function MetricsDetails() {
                 .map((item) => item.iteration);
 
             // One API call saves both TEST and BASELINE stats together
-            const response = await fetch('/api/updateStats', {
+            const response = await fetchWithAdminToken('/api/updateStats', {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

@@ -4,7 +4,11 @@ import { QuestionCircleOutlined } from '@ant-design/icons';
 import { Table, Checkbox, Popconfirm } from 'antd';
 import { Link } from 'react-router-dom';
 import { params } from '../utils/query';
-import { fetchData, setBuildsStatus } from '../utils/Utils';
+import {
+    fetchData,
+    fetchWithAdminToken,
+    setBuildsStatus,
+} from '../utils/Utils';
 import BuildLink from './BuildLink';
 import BuildStatus from './Summary/BuildStatus';
 
@@ -88,7 +92,7 @@ function TopLevelBuildTable(props) {
                     // Toggle the 'keepForever' property of the 'build' object.
                     build.keepForever = !build.keepForever;
                     // Send a 'get' request to the '/api/updateKeepForever' endpoint with query parameters for the 'id' and 'keepForever' properties of the 'build' object.
-                    await fetch(
+                    await fetchWithAdminToken(
                         `/api/updateKeepForever?_id=${build.key}&keepForever=${build.keepForever}`,
                         {
                             method: 'get',

@@ -1,8 +1,15 @@
 const { UserDB } = require('../../Database');
+const ArgParser = require('../../ArgParser');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 module.exports = async (req, res) => {
+    const secretCode = (ArgParser.getConfig() || {}).jwtSecret;
+    if (!secretCode) {
+        return res
+            .status(503)
+            .send({ message: 'jwtSecret is not configured on the server' });
+    }
     const { name, email, company, password } = req.body;
     if (name && email && company && password) {
         const salt = await bcrypt.genSalt(10);
@@ -18,8 +25,6 @@ module.exports = async (req, res) => {
         });
 
         if (result && result.insertedCount === 1) {
-            //TODO: use real secret code
-            const secretCode = 'supersecret';
             // create a token
             const token = jwt.sign({ id: result.ops[0]._id }, secretCode, {
                 expiresIn: 86400, // expires in 24 hrs
